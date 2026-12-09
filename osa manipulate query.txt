@@ -1,0 +1,25 @@
+DROP TABLE copy; 
+CREATE TABLE copy AS SELECT * FROM rb_pdp WHERE created_on>="2026-07-08" AND created_on<'2026-07-09' AND pf_id IN (4)
+UPDATE copy SET created_on = "2026-07-19",modified_on ="2026-07-19",pdp_data_id = 0,pdp_crawl_date="2026-07-19"
+SELECT AVG(osa) FROM copy WHERE brand_id=1
+SELECT * FROM copy
+
+UPDATE copy AS m
+JOIN (
+    SELECT web_pid, pincode, created_on
+    FROM copy
+    WHERE osa = 1
+    AND price_rp>0 AND price_sp>0
+    AND osa_remark = 'INSTOCK' 
+    AND pf_id IN (4)
+    AND DATE(created_on) = "2026-07-19"
+    ORDER BY RAND()
+    LIMIT 35
+) AS sub 
+ON m.web_pid = sub.web_pid 
+AND m.pincode = sub.pincode
+AND DATE(m.created_on) = "2026-07-19"  -- Ensuring update only for this date
+SET m.osa = 0, m.osa_remark = 'OOS';
+
+
+INSERT INTO rb_pdp SELECT * FROM copy

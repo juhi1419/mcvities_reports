@@ -1,0 +1,132 @@
+environment: prod
+
+database:
+  source:
+    host: 35.154.40.23
+    port: 3306
+    user: ocean_crawling
+    password: OceanCrawling@9812
+    database: Mcvities
+    kind: mysql
+  destination:
+    host: 13.203.251.97
+    port: 9000
+    user: all_etl
+    password: All_etl.@39123
+    database: mcvities
+    kind: clickhouse
+
+# Date range used across ETL and transfers
+# strategy: day-1 | day-2 | day-3 | last-3-days | mtd | last_month | custom
+# when strategy=custom, custom.start/end are required (YYYY-MM-DD)
+date_range:
+  strategy: custom
+  #strategy: today
+  custom:
+    start: "2026-11-20"
+    # end: "2026-04-11"
+    end: "2026-11-22"
+
+mail:
+  smtp_server: smtp.office365.com
+  smtp_port: 587
+  sender: no-reply@trailytics.com
+  password: tuesday@9449
+  recipients:
+    - lipika.d@trailytics.com
+    - mohd.aatif@trailytics.com
+  subject: Mcvities ETL process done
+  body: Mcvities ETL process done
+  notify_on: never # error | always | never
+
+platforms:
+  blinkit:
+    pf_id: 2
+    jobs:
+      stored_procedure:
+        brand:
+          enabled: true
+          sp: usp_bl_brand
+          run_pre_sql: true # set false to skip pre-SQL
+          pre_sql: brand_pre_map.yaml # single map file keyed by pf_id
+        kw:
+          enabled: true
+          sp: usp_bl_kw
+          table: grofers_crawl_kw
+
+  flipkart:
+    pf_id: 5
+    jobs:
+      stored_procedure:
+        pdp:
+          enabled: true
+          sp: usp_bl_pdp
+          table: flipkart_crawl_pdp
+        kw:
+          enabled: true
+          sp: usp_bl_kw
+          table: flipkart_crawl_kw
+
+  olap:
+    jobs:
+      sales: { enabled: true, sp: usp_sales_olap }
+      pdp: { enabled: true, sp: usp_pdp_olap }
+      kw: { enabled: true, sp: usp_kw_olap }
+      pm: { enabled: true, sp: usp_pm_olap }
+      ms: { enabled: true, sp: usp_ms_olap }
+
+transfers:
+  destination_db: destination # key into database block
+  batch: 50000 # row batch size when inserting
+  keep_days: 30 # optional if you later add pruning logic
+  # base_tables:
+  # - rb_brands: { date_column: created_on }
+  # - rb_pdp_week: { date_column: created_on }
+  # - rca_sku_dim: { date_column: created_on }
+  # olap_tables:
+  # - rb_kw_olap: { date_column: DATE }
+  # - rb_pdp_olap: { date_column: DATE }
+  # - rb_pm_olap: { date_column: DATE }
+  # - rb_ms_olap: { date_column: created_on }
+  base_tables:
+    # - rb_sku_platform:
+    #     source_table: rb_sku_platform
+    #     date_column: created_on
+
+    - rb_kw_week:
+        source_table: rb_kw_week
+        date_column: created_on
+
+    # - rb_pdp_week:
+    #     source_table: rb_pdp_week
+    #     date_column: created_on
+
+    # - mamaearth_rca_sku_dim:
+    #     source_table: rca_sku_dim
+    #     date_column: created_on
+
+    # - rca_raw_download_data:
+    #     source_table: rca_raw_download_data
+    #     date_column: DATE
+
+    # - rca_sku_dim:
+    #     source_table: rca_sku_dim
+    #     date_column: created_on
+
+  # olap_tables:
+    # - rb_pdp_olap:
+    #     source_table: rb_pdp_olap
+    #     date_column: DATE
+        
+
+    # - rb_kw_olap:
+    #     source_table: rb_kw_olap
+    #     date_column: DATE
+
+    # - rb_pm_olap:
+    #     source_table: rb_pm_olap
+    #     date_column: DATE
+
+    # - rb_ms_olap:
+    #     source_table: rb_ms_olap
+    #     date_column: created_on
